@@ -42,6 +42,8 @@ public class MenuClimatico {
 			return;
 		}
 		System.out.printf("%-11s %14s%n", "Data", "Chuva (mm)");
+		// essa saida no system.out é estranha mas basicamente funciona assim:
+		//% entra um valor, -alinha á esquerda, o valor 11 ocupa 11 espaços, s é uma string/texto
 		for (DadoClimaticoDTO d : bo.listarPorMunicipio(municipio.getId(), 30)) {
 			System.out.printf("%-11s %14s%n", d.getData().format(Entrada.FORMATO_DATA),
 					d.getPrecipitacaoMm() == null ? "-" : String.format("%.1f", d.getPrecipitacaoMm()));

@@ -87,6 +87,9 @@ public class MenuOcorrencias {
 		}
 		System.out.printf("%-5s %-11s %-22s %-14s %-9s %7s %9s %16s%n", "Cód", "Data", "Município", "Tipo",
 				"Gravidade", "Mortos", "Afetados", "Prejuízo (R$)");
+		//Imprime o cabeçalho da tabela. Cada % é uma coluna que recebe um valor, na ordem.
+		//O número é a largura da coluna e o "-" alinha à esquerda (sem ele, alinha à direita).
+		//%n pula a linha. As linhas de dados usam o mesmo molde, por isso tudo fica alinhado.
 		for (OcorrenciaDTO o : lista) {
 			System.out.printf("%-5d %-11s %-22s %-14s %-9s %7d %9d %,16.2f%n", o.getId(),
 					o.getData().format(Entrada.FORMATO_DATA), cortar(o.getMunicipio().getNome(), 22),

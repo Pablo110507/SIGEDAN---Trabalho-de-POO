@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Municípios do Alto Vale com mais enchentes</title>
+<title>Frequência por tipo de desastre</title>
 <script src="https://www.gstatic.com/charts/loader.js"></script>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f3f5f7;color:#1d2b36}
@@ -15,7 +15,7 @@ main{max-width:1100px;margin:24px auto;padding:0 16px}
 </style>
 </head>
 <body>
-<header><h1>SIGEDAN - Municípios do Alto Vale com mais enchentes</h1></header>
+<header><h1>SIGEDAN - Frequência por tipo de desastre</h1></header>
 <main><div class="cartao"><div id="grafico"></div>
 </div></main>
 <script>
@@ -23,9 +23,9 @@ google.charts.load('current', {packages: ['corechart']});
 google.charts.setOnLoadCallback(desenhar);
 window.addEventListener('resize', desenhar);
 function desenhar() {
-  var dados = google.visualization.arrayToDataTable([['Município','Enchentes'],['Rio do Sul',22],['Rio do Campo',14],['Aurora',13],['Pouso Redondo',12],['Agrolândia',11],['Agronômica',11],['Ituporanga',11],['Dona Emma',10],['Laurentino',10],['Mirim Doce',10]]);
-  var opcoes = {chartArea:{width:'80%',height:'75%'},legend:{position:'bottom'},colors:['#1f6f8b'],legend:{position:'none'},hAxis:{minValue:0}};
-  new google.visualization.BarChart(document.getElementById('grafico')).draw(dados, opcoes);
+  var dados = google.visualization.arrayToDataTable([['Tipo','Ocorrências'],['Estiagem',30987],['Chuvas intensas',10016],['Vendaval',3037],['Enxurrada',3033],['Inundação',2371],['Alagamento',1837],['Deslizamento',1410],['Granizo',1241],['Enchente',1]]);
+  var opcoes = {chartArea:{width:'80%',height:'75%'},legend:{position:'bottom'},pieSliceText:'percentage',pieHole:0.35,legend:{position:'right'}};
+  new google.visualization.PieChart(document.getElementById('grafico')).draw(dados, opcoes);
 }
 </script>
 </body>

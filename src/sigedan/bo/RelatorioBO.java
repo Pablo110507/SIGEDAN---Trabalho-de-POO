@@ -29,7 +29,8 @@ public class RelatorioBO {
 		List<ItemRelatorioDTO> itens = buscar("rankingEnchentes", limite);
 		GraficoDTO g = novoGrafico("Municípios do Alto Vale com mais enchentes", "BarChart", "Município",
 				"Enchentes");
-		g.setOpcoes("colors:['#1f6f8b'],legend:{position:'none'},hAxis:{minValue:0}");
+		g.setOpcoes("colors:['#1f6f8b'],legend:{position:'none'},"
+				+ "hAxis:{minValue:0,title:'Enchentes registradas (2013-2025)',format:'0',gridlines:{multiple:1}}");
 		for (ItemRelatorioDTO item : itens) {
 			g.adicionarLinha(item.getRotulo(), (long) item.getValor());
 		}

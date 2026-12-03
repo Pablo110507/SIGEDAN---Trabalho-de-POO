@@ -16,6 +16,9 @@ import sigedan.util.SigedanException;
  * Google Charts e abre no navegador(tentar fazer abrir automaticamente).
  */
 public class GeradorGoogleCharts {
+	
+	// Google charts é tipo uma biblioteca para o JavaScript, então o java gera uma pagina HTML
+	// Com os dados que foram populados através das API's
 
 	/** Gera o HTML, grava o arquivo e abre no navegador. */
 	public File exibir(GraficoDTO grafico) throws SigedanException {
