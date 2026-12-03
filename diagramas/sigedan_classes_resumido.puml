@@ -1,0 +1,137 @@
+@startuml sigedan_classes_resumido
+' Diagrama de classes RESUMIDO do SIGEDAN (para a apresentação).
+' Mostra o caminho principal (view -> BO -> DAO -> DTO) e os conceitos de POO.
+' O diagrama completo, com todas as classes, está em sigedan_classes.puml.
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 45
+hide empty members
+
+title SIGEDAN - Diagrama de Classes (principais)
+
+package "view" {
+  class MenuOcorrencias {
+    - bo : OcorrenciaBO
+    + executar() : void
+  }
+}
+
+package "bo" {
+  class OcorrenciaBO {
+    - dao : OcorrenciaDAO
+    + criarOcorrencia(tipo : TipoDesastreDTO) : OcorrenciaDTO
+    + cadastrar(o : OcorrenciaDTO) : int
+    + listarPorMunicipio(idMunicipio : int) : List<OcorrenciaDTO>
+    + classificarGravidade(o : OcorrenciaDTO) : Gravidade
+    - validar(o : OcorrenciaDTO) : void
+  }
+}
+
+package "dao" {
+  interface "IDAO<T>" as IDAO {
+    + inserir(obj : T) : int
+    + atualizar(obj : T) : boolean
+    + excluir(id : int) : boolean
+    + buscarPorId(id : int) : T
+    + listar() : List<T>
+  }
+  class OcorrenciaDAO {
+    + listarPorMunicipio(idMunicipio : int) : List<OcorrenciaDTO>
+    + inserirLote(lista : List<OcorrenciaDTO>) : int
+  }
+  note bottom of OcorrenciaDAO
+    EstadoDAO, MunicipioDAO, TipoDesastreDAO,
+    FonteDadosDAO e DadoClimaticoDAO
+    também implementam IDAO<T>.
+  end note
+}
+
+package "dto" {
+  class OcorrenciaDTO {
+    - id : int
+    - municipio : MunicipioDTO
+    - tipo : TipoDesastreDTO
+    - fonte : FonteDadosDTO
+    - data : LocalDate
+    - gravidade : Gravidade
+    - mortos : int
+    - feridos : int
+    - desalojados : int
+    - desabrigados : int
+    - prejuizoPublico : double
+    - prejuizoPrivado : double
+    + getTotalAfetados() : int
+    + getPrejuizoTotal() : double
+  }
+  class EnchenteDTO {
+    - precipitacaoMm : Double
+    - nivelRioM : Double
+  }
+  class MunicipioDTO {
+    - id : int
+    - nome : String
+    - estado : EstadoDTO
+    - regiao : String
+  }
+  class EstadoDTO {
+    - id : int
+    - nome : String
+    - sigla : String
+  }
+  class TipoDesastreDTO {
+    - id : int
+    - nome : String
+    - categoria : CategoriaDesastre
+  }
+  class FonteDadosDTO {
+    - id : int
+    - nome : String
+  }
+  enum Gravidade {
+    BAIXA
+    MEDIA
+    ALTA
+    CRITICA
+  }
+  enum CategoriaDesastre {
+    HIDROLOGICO
+    GEOLOGICO
+    METEOROLOGICO
+    CLIMATOLOGICO
+  }
+}
+
+package "util" {
+  class Conexao {
+    + {static} getConnection() : Connection
+  }
+  class SigedanException
+  class Exception <<java.lang>>
+}
+
+' --- Caminho das camadas ---
+MenuOcorrencias --> OcorrenciaBO : usa
+OcorrenciaBO --> OcorrenciaDAO : usa
+OcorrenciaDAO ..> Conexao : getConnection()
+OcorrenciaBO ..> SigedanException : lança
+
+' --- Interface ---
+IDAO <|.. OcorrenciaDAO : implements\nIDAO<OcorrenciaDTO>
+
+' --- Herança ---
+OcorrenciaDTO <|-- EnchenteDTO
+Exception <|-- SigedanException
+
+' --- Associações entre DTOs ---
+OcorrenciaDTO "*" --> "1" MunicipioDTO
+OcorrenciaDTO "*" --> "1" TipoDesastreDTO
+OcorrenciaDTO "*" --> "0..1" FonteDadosDTO
+OcorrenciaDTO --> Gravidade
+MunicipioDTO "*" --> "1" EstadoDTO
+TipoDesastreDTO --> CategoriaDesastre
+
+@enduml
