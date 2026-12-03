@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Frequência por tipo de desastre</title>
+<title>Ocorrências por estado (todos os desastres)</title>
 <script src="https://www.gstatic.com/charts/loader.js"></script>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f3f5f7;color:#1d2b36}
@@ -15,17 +15,18 @@ main{max-width:1100px;margin:24px auto;padding:0 16px}
 </style>
 </head>
 <body>
-<header><h1>SIGEDAN - Frequência por tipo de desastre</h1></header>
+<header><h1>SIGEDAN - Ocorrências por estado (todos os desastres)</h1></header>
 <main><div class="cartao"><div id="grafico"></div>
+<p class="resumo">Santa Catarina ocupa a 2ª posição entre os 27 estados com ocorrências registradas.</p>
 </div></main>
 <script>
 google.charts.load('current', {packages: ['corechart']});
 google.charts.setOnLoadCallback(desenhar);
 window.addEventListener('resize', desenhar);
 function desenhar() {
-  var dados = google.visualization.arrayToDataTable([['Tipo','Ocorrências'],['Estiagem',30987],['Chuvas intensas',10016],['Vendaval',3037],['Enxurrada',3033],['Inundação',2371],['Alagamento',1837],['Deslizamento',1410],['Granizo',1241],['Enchente',1]]);
-  var opcoes = {chartArea:{width:'80%',height:'75%'},legend:{position:'bottom'},pieSliceText:'percentage',pieHole:0.35,legend:{position:'right'}};
-  new google.visualization.PieChart(document.getElementById('grafico')).draw(dados, opcoes);
+  var dados = google.visualization.arrayToDataTable([['Estado','Ocorrências'],['MG',6801],['SC',5733],['RS',5723],['BA',5207],['PB',4835],['PE',3856],['RN',3665],['PI',2776],['CE',2706],['MS',1685],['PA',1504],['PR',1236],['AL',1196],['ES',979],['RJ',974],['SP',887],['AM',781],['MT',735],['MA',646],['SE',496],['TO',427],['GO',375],['RO',255],['AC',235],['AP',118],['RR',93],['DF',9]]);
+  var opcoes = {chartArea:{width:'80%',height:'75%'},legend:{position:'bottom'},colors:['#1f6f8b'],legend:{position:'none'},vAxis:{title:'Ocorrências'}};
+  new google.visualization.ColumnChart(document.getElementById('grafico')).draw(dados, opcoes);
 }
 </script>
 </body>
