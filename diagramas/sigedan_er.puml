@@ -1,0 +1,83 @@
+@startuml sigedan_er
+' Diagrama Entidade-Relacionamento do banco "sigedan" (MySQL)
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title SIGEDAN - Diagrama ER (banco sigedan)
+
+entity "estado" as estado {
+  * id_estado : INT <<PK>> (código IBGE)
+  --
+  * nome : VARCHAR(60)
+  * sigla : CHAR(2) <<UNIQUE>>
+}
+
+entity "municipio" as municipio {
+  * id_municipio : INT <<PK>> (código IBGE)
+  --
+  * nome : VARCHAR(100)
+  * id_estado : INT <<FK>>
+  regiao : VARCHAR(80)
+  latitude : DECIMAL(9,6)
+  longitude : DECIMAL(9,6)
+}
+
+entity "tipo_desastre" as tipo_desastre {
+  * id_tipo : INT <<PK>> <<AUTO_INCREMENT>>
+  --
+  * nome : VARCHAR(60) <<UNIQUE>>
+  * categoria : ENUM(HIDROLOGICO, GEOLOGICO,
+      METEOROLOGICO, CLIMATOLOGICO)
+}
+
+entity "fonte_dados" as fonte_dados {
+  * id_fonte : INT <<PK>> <<AUTO_INCREMENT>>
+  --
+  * nome : VARCHAR(100) <<UNIQUE>>
+  url : VARCHAR(255)
+}
+
+entity "ocorrencia" as ocorrencia {
+  * id_ocorrencia : INT <<PK>> <<AUTO_INCREMENT>>
+  --
+  * id_municipio : INT <<FK>>
+  * id_tipo : INT <<FK>>
+  id_fonte : INT <<FK>>
+  * data_ocorrencia : DATE
+  * gravidade : ENUM(BAIXA, MEDIA, ALTA, CRITICA)
+  * mortos : INT
+  * feridos : INT
+  * desalojados : INT
+  * desabrigados : INT
+  * prejuizo_publico : DECIMAL(15,2)
+  * prejuizo_privado : DECIMAL(15,2)
+  observacao : VARCHAR(255)
+  precipitacao_mm : DECIMAL(7,2)
+  nivel_rio_m : DECIMAL(5,2)
+}
+
+entity "dado_climatico" as dado_climatico {
+  * id_dado : INT <<PK>> <<AUTO_INCREMENT>>
+  --
+  * id_municipio : INT <<FK>>
+  * data_medicao : DATE
+  precipitacao_mm : DECIMAL(7,2)
+  nivel_rio_m : DECIMAL(5,2)
+  id_fonte : INT <<FK>>
+  ..
+  UNIQUE (id_municipio, data_medicao)
+}
+
+' Relacionamentos (pé de galinha):
+' ||  = exatamente um     |o = zero ou um     }o = zero ou muitos
+estado        ||--o{ municipio      : possui
+municipio     ||--o{ ocorrencia     : registra
+tipo_desastre ||--o{ ocorrencia     : classifica
+fonte_dados   |o--o{ ocorrencia     : origem
+municipio     ||--o{ dado_climatico : mede
+fonte_dados   |o--o{ dado_climatico : origem
+
+@enduml

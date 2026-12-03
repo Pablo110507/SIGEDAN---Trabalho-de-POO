@@ -1,0 +1,433 @@
+@startuml sigedan_classes
+' Diagrama de classes do SIGEDAN
+' (getters, setters e toString dos DTOs foram omitidos para o diagrama ficar legível)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+hide empty members
+left to right direction
+
+title SIGEDAN - Diagrama de Classes
+
+' ======================================================
+package "sigedan" {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+}
+
+' ======================================================
+package "sigedan.view" {
+  class MenuPrincipal {
+    - menuCadastros : MenuCadastros
+    - menuOcorrencias : MenuOcorrencias
+    - menuClimatico : MenuClimatico
+    - menuIntegracoes : MenuIntegracoes
+    - menuRelatorios : MenuRelatorios
+    + executar() : void
+  }
+  class MenuCadastros {
+    - estadoBO : EstadoBO
+    - municipioBO : MunicipioBO
+    - tipoBO : TipoDesastreBO
+    - fonteBO : FonteDadosBO
+    + executar() : void
+  }
+  class MenuOcorrencias {
+    - bo : OcorrenciaBO
+    + executar() : void
+    - consultar() : void
+    - listarPorMunicipio() : void
+    - imprimirTabela(lista : List<OcorrenciaDTO>) : void
+  }
+  class MenuClimatico {
+    - bo : DadoClimaticoBO
+    + executar() : void
+    - listar() : void
+  }
+  class MenuIntegracoes {
+    - bo : IntegracaoBO
+    - importacaoBO : ImportacaoS2idBO
+    + executar() : void
+    - importarS2id() : void
+  }
+  class MenuRelatorios {
+    - bo : RelatorioBO
+    - gerador : GeradorGoogleCharts
+    + executar() : void
+    - mostrar(grafico : GraficoDTO) : void
+  }
+  class Seletor {
+    + {static} escolherMunicipio() : MunicipioDTO
+    + {static} escolherTipo() : TipoDesastreDTO
+    + {static} escolherFonteOpcional() : FonteDadosDTO
+  }
+}
+
+' ======================================================
+package "sigedan.bo" {
+  class EstadoBO {
+    - dao : EstadoDAO
+    + cadastrar(estado : EstadoDTO) : void
+    + listar() : List<EstadoDTO>
+    + buscarPorSigla(sigla : String) : EstadoDTO
+  }
+  class MunicipioBO {
+    + {static} ALTO_VALE : String
+    + {static} MUNICIPIOS_ALTO_VALE : List<String>
+    - dao : MunicipioDAO
+    + cadastrar(m : MunicipioDTO) : void
+    + atualizarRegiaoECoordenadas(m : MunicipioDTO) : void
+    + buscarPorNome(texto : String) : List<MunicipioDTO>
+    + listarPorEstado(sigla : String) : List<MunicipioDTO>
+    + listarPorRegiao(regiao : String) : List<MunicipioDTO>
+    + {static} pertenceAoAltoVale(nome : String) : boolean
+  }
+  class TipoDesastreBO {
+    - dao : TipoDesastreDAO
+    + cadastrar(tipo : TipoDesastreDTO) : int
+    + listar() : List<TipoDesastreDTO>
+    + obterOuCriar(nome : String, categoria : CategoriaDesastre) : TipoDesastreDTO
+  }
+  class FonteDadosBO {
+    - dao : FonteDadosDAO
+    + cadastrar(fonte : FonteDadosDTO) : int
+    + listar() : List<FonteDadosDTO>
+    + obterOuCriar(nome : String, url : String) : FonteDadosDTO
+  }
+  class OcorrenciaBO {
+    - dao : OcorrenciaDAO
+    + criarOcorrencia(tipo : TipoDesastreDTO) : OcorrenciaDTO
+    + cadastrar(o : OcorrenciaDTO) : int
+    + atualizar(o : OcorrenciaDTO) : void
+    + excluir(id : int) : void
+    + buscarPorId(id : int) : OcorrenciaDTO
+    + listarUltimas(limite : int) : List<OcorrenciaDTO>
+    + listarPorMunicipio(idMunicipio : int) : List<OcorrenciaDTO>
+    + classificarGravidade(o : OcorrenciaDTO) : Gravidade
+    - validar(o : OcorrenciaDTO) : void
+  }
+  class DadoClimaticoBO {
+    - dao : DadoClimaticoDAO
+    + cadastrar(d : DadoClimaticoDTO) : void
+    + listarPorMunicipio(idMunicipio : int, limite : int) : List<DadoClimaticoDTO>
+  }
+  class IntegracaoBO {
+    - ibge : IbgeApi
+    - openMeteo : OpenMeteoApi
+    - estadoDAO : EstadoDAO
+    - municipioDAO : MunicipioDAO
+    - dadoClimaticoDAO : DadoClimaticoDAO
+    - fonteBO : FonteDadosBO
+    + importarEstados() : int
+    + importarMunicipios(sigla : String) : int
+    + buscarCoordenadas(regiao : String) : int
+    + importarChuva(regiao : String, anoInicial : int, anoFinal : int) : int
+  }
+  class ImportacaoS2idBO {
+    + {static} NOME_FONTE : String
+    - leitor : LeitorS2idCsv
+    - fonteBO : FonteDadosBO
+    - tipoBO : TipoDesastreBO
+    - ocorrenciaBO : OcorrenciaBO
+    - estadoDAO : EstadoDAO
+    - municipioDAO : MunicipioDAO
+    - ocorrenciaDAO : OcorrenciaDAO
+    + importar(arquivo : File, sigla : String) : ResumoImportacaoDTO
+    + classificarCobrade(cobrade : String) : String[]
+    - montarOcorrencia(r : RegistroS2idDTO, ...) : OcorrenciaDTO
+  }
+  class RelatorioBO {
+    - dao : RelatorioDAO
+    + rankingEnchentes(limite : int) : GraficoDTO
+    + evolucaoAnual() : GraficoDTO
+    + prejuizos(limite : int) : GraficoDTO
+    + pessoasAfetadas(limite : int) : GraficoDTO
+    + comparacaoEstados(categoria : CategoriaDesastre) : GraficoDTO
+    + frequenciaPorTipo() : GraficoDTO
+    + correlacao(x : double[], y : double[]) : double
+  }
+}
+
+' ======================================================
+package "sigedan.dao" {
+  interface "IDAO<T>" as IDAO {
+    + inserir(obj : T) : int
+    + atualizar(obj : T) : boolean
+    + excluir(id : int) : boolean
+    + buscarPorId(id : int) : T
+    + listar() : List<T>
+  }
+  class EstadoDAO {
+    + buscarPorSigla(sigla : String) : EstadoDTO
+  }
+  class MunicipioDAO {
+    + listarPorEstado(sigla : String) : List<MunicipioDTO>
+    + listarPorRegiao(regiao : String) : List<MunicipioDTO>
+    + buscarPorNome(texto : String) : List<MunicipioDTO>
+    + listarCodigos() : Set<Integer>
+  }
+  class TipoDesastreDAO {
+    + buscarPorNome(nome : String) : TipoDesastreDTO
+  }
+  class FonteDadosDAO {
+    + buscarPorNome(nome : String) : FonteDadosDTO
+  }
+  class OcorrenciaDAO {
+    + listarUltimas(limite : int) : List<OcorrenciaDTO>
+    + listarPorMunicipio(idMunicipio : int) : List<OcorrenciaDTO>
+    + inserirLote(lista : List<OcorrenciaDTO>) : int
+    + excluirPorFonte(idFonte : int, sigla : String) : int
+    - montar(rs : ResultSet) : OcorrenciaDTO
+  }
+  class DadoClimaticoDAO {
+    + inserirLote(dados : List<DadoClimaticoDTO>) : int
+    + listarPorMunicipio(idMunicipio : int, limite : int) : List<DadoClimaticoDTO>
+  }
+  class RelatorioDAO {
+    + rankingEnchentes(regiao : String, limite : int) : List<ItemRelatorioDTO>
+    + enchentesPorAno(regiao : String) : List<ItemRelatorioDTO>
+    + prejuizoPorMunicipio(regiao : String, limite : int) : List<ItemRelatorioDTO>
+    + afetadosPorMunicipio(regiao : String, limite : int) : List<ItemRelatorioDTO>
+    + ocorrenciasPorEstado(categoria : CategoriaDesastre) : List<ItemRelatorioDTO>
+    + ocorrenciasPorTipo() : List<ItemRelatorioDTO>
+  }
+}
+
+' ======================================================
+package "sigedan.dto" {
+  class EstadoDTO {
+    - id : int
+    - nome : String
+    - sigla : String
+  }
+  class MunicipioDTO {
+    - id : int
+    - nome : String
+    - estado : EstadoDTO
+    - regiao : String
+    - latitude : Double
+    - longitude : Double
+  }
+  class TipoDesastreDTO {
+    - id : int
+    - nome : String
+    - categoria : CategoriaDesastre
+  }
+  class FonteDadosDTO {
+    - id : int
+    - nome : String
+    - url : String
+  }
+  class OcorrenciaDTO {
+    - id : int
+    - municipio : MunicipioDTO
+    - tipo : TipoDesastreDTO
+    - fonte : FonteDadosDTO
+    - data : LocalDate
+    - gravidade : Gravidade
+    - mortos : int
+    - feridos : int
+    - desalojados : int
+    - desabrigados : int
+    - prejuizoPublico : double
+    - prejuizoPrivado : double
+    - observacao : String
+    + getTotalAfetados() : int
+    + getPrejuizoTotal() : double
+  }
+  class EnchenteDTO {
+    - precipitacaoMm : Double
+    - nivelRioM : Double
+    + toString() : String
+  }
+  class DadoClimaticoDTO {
+    - id : int
+    - municipio : MunicipioDTO
+    - data : LocalDate
+    - precipitacaoMm : Double
+    - nivelRioM : Double
+    - fonte : FonteDadosDTO
+  }
+  enum Gravidade {
+    BAIXA
+    MEDIA
+    ALTA
+    CRITICA
+    - descricao : String
+  }
+  enum CategoriaDesastre {
+    HIDROLOGICO
+    GEOLOGICO
+    METEOROLOGICO
+    CLIMATOLOGICO
+    - descricao : String
+  }
+  class RegistroS2idDTO {
+    - uf : String
+    - municipio : String
+    - codigoIbge : int
+    - cobrade : String
+    - data : LocalDate
+    - mortos : int
+    - status : String
+    - protocolo : String
+  }
+  class ResumoImportacaoDTO {
+    - linhasLidas : int
+    - gravadas : int
+    - tipoIgnorado : int
+    - semDataOuCodigo : int
+    - municipiosCriados : int
+    - mortosSuspeitos : int
+    - removidasAntes : int
+  }
+  class ItemRelatorioDTO {
+    - rotulo : String
+    - valor : double
+    - valor2 : double
+  }
+  class GraficoDTO {
+    - titulo : String
+    - tipo : String
+    - colunas : List<String>
+    - linhas : List<Object[]>
+    - opcoes : String
+    - resumo : String
+    + adicionarLinha(valores : Object...) : void
+  }
+}
+
+' ======================================================
+package "sigedan.integracao" {
+  class ClienteHttp {
+    + {static} get(url : String) : String
+  }
+  class IbgeApi {
+    + buscarEstados() : List<EstadoDTO>
+    + buscarMunicipios(estado : EstadoDTO) : List<MunicipioDTO>
+  }
+  class OpenMeteoApi {
+    + buscarCoordenadas(nomeMunicipio : String, nomeEstado : String) : double[]
+    + buscarPrecipitacao(lat : double, lon : double, inicio : LocalDate, fim : LocalDate) : List<DadoClimaticoDTO>
+  }
+  class JsonSimples {
+    + {static} lerLista(json : String, chave : String) : List<String>
+    + {static} desescapar(texto : String) : String
+  }
+  class LeitorS2idCsv {
+    + ler(arquivo : File) : List<RegistroS2idDTO>
+  }
+}
+
+' ======================================================
+package "sigedan.relatorio" {
+  class GeradorGoogleCharts {
+    + exibir(grafico : GraficoDTO) : File
+    + salvar(grafico : GraficoDTO, nomeArquivo : String) : File
+    + gerarHtml(g : GraficoDTO) : String
+  }
+}
+
+' ======================================================
+package "sigedan.util" {
+  class Conexao {
+    - {static} URL : String
+    - {static} USUARIO : String
+    - {static} SENHA : String
+    + {static} getConnection() : Connection
+  }
+  class Entrada {
+    + {static} lerTexto(msg : String) : String
+    + {static} lerInt(msg : String) : int
+    + {static} lerDouble(msg : String) : double
+    + {static} lerData(msg : String) : LocalDate
+    + {static} confirmar(msg : String) : boolean
+  }
+  class SigedanException {
+    + SigedanException(mensagem : String)
+    + SigedanException(mensagem : String, causa : Throwable)
+  }
+  class Exception <<java.lang>>
+}
+
+' ================= RELACIONAMENTOS =================
+
+' --- Herança e interface ---
+OcorrenciaDTO <|-- EnchenteDTO
+Exception <|-- SigedanException
+IDAO <|.. EstadoDAO : <<implements>>\nIDAO<EstadoDTO>
+IDAO <|.. MunicipioDAO : <<implements>>\nIDAO<MunicipioDTO>
+IDAO <|.. TipoDesastreDAO : <<implements>>\nIDAO<TipoDesastreDTO>
+IDAO <|.. FonteDadosDAO : <<implements>>\nIDAO<FonteDadosDTO>
+IDAO <|.. OcorrenciaDAO : <<implements>>\nIDAO<OcorrenciaDTO>
+IDAO <|.. DadoClimaticoDAO : <<implements>>\nIDAO<DadoClimaticoDTO>
+
+' --- Associações entre DTOs ---
+MunicipioDTO "*" --> "1" EstadoDTO : estado
+OcorrenciaDTO "*" --> "1" MunicipioDTO : municipio
+OcorrenciaDTO "*" --> "1" TipoDesastreDTO : tipo
+OcorrenciaDTO "*" --> "0..1" FonteDadosDTO : fonte
+OcorrenciaDTO --> Gravidade
+TipoDesastreDTO --> CategoriaDesastre
+DadoClimaticoDTO "*" --> "1" MunicipioDTO : municipio
+DadoClimaticoDTO "*" --> "0..1" FonteDadosDTO : fonte
+GraficoDTO ..> ItemRelatorioDTO : montado a partir de
+
+' --- Camada de apresentação ---
+Main ..> MenuPrincipal : cria
+MenuPrincipal *-- MenuCadastros
+MenuPrincipal *-- MenuOcorrencias
+MenuPrincipal *-- MenuClimatico
+MenuPrincipal *-- MenuIntegracoes
+MenuPrincipal *-- MenuRelatorios
+
+' --- View usa BO ---
+MenuCadastros --> EstadoBO
+MenuCadastros --> MunicipioBO
+MenuCadastros --> TipoDesastreBO
+MenuCadastros --> FonteDadosBO
+MenuOcorrencias --> OcorrenciaBO
+MenuClimatico --> DadoClimaticoBO
+MenuIntegracoes --> IntegracaoBO
+MenuIntegracoes --> ImportacaoS2idBO
+MenuRelatorios --> RelatorioBO
+MenuRelatorios --> GeradorGoogleCharts
+MenuOcorrencias ..> Seletor
+MenuClimatico ..> Seletor
+
+' --- BO usa DAO ---
+EstadoBO --> EstadoDAO
+MunicipioBO --> MunicipioDAO
+TipoDesastreBO --> TipoDesastreDAO
+FonteDadosBO --> FonteDadosDAO
+OcorrenciaBO --> OcorrenciaDAO
+DadoClimaticoBO --> DadoClimaticoDAO
+RelatorioBO --> RelatorioDAO
+
+' --- Integrações ---
+IntegracaoBO --> IbgeApi
+IntegracaoBO --> OpenMeteoApi
+IntegracaoBO --> FonteDadosBO
+ImportacaoS2idBO --> LeitorS2idCsv
+ImportacaoS2idBO --> OcorrenciaBO
+ImportacaoS2idBO --> TipoDesastreBO
+ImportacaoS2idBO --> FonteDadosBO
+ImportacaoS2idBO --> OcorrenciaDAO
+ImportacaoS2idBO --> MunicipioDAO
+IbgeApi ..> ClienteHttp
+OpenMeteoApi ..> ClienteHttp
+OpenMeteoApi ..> JsonSimples
+LeitorS2idCsv ..> RegistroS2idDTO : cria
+ImportacaoS2idBO ..> ResumoImportacaoDTO : cria
+
+' --- Infraestrutura ---
+OcorrenciaDAO ..> Conexao : getConnection()
+RelatorioDAO ..> Conexao : getConnection()
+OcorrenciaBO ..> SigedanException : lança
+
+@enduml

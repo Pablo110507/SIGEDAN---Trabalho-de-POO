@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Municípios do Alto Vale com mais enchentes</title>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f3f5f7;color:#1d2b36}
+header{background:#12394d;color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:22px}
+main{max-width:1100px;margin:24px auto;padding:0 16px}
+.cartao{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+#grafico{width:100%;height:520px}
+.resumo{margin-top:14px;font-size:16px}
+</style>
+</head>
+<body>
+<header><h1>SIGEDAN - Municípios do Alto Vale com mais enchentes</h1></header>
+<main><div class="cartao"><div id="grafico"></div>
+</div></main>
+<script>
+google.charts.load('current', {packages: ['corechart']});
+google.charts.setOnLoadCallback(desenhar);
+window.addEventListener('resize', desenhar);
+function desenhar() {
+  var dados = google.visualization.arrayToDataTable([['Município','Enchentes'],['Rio do Sul',22],['Rio do Campo',14],['Aurora',13],['Pouso Redondo',12],['Agrolândia',11],['Agronômica',11],['Ituporanga',11],['Dona Emma',10],['Laurentino',10],['Mirim Doce',10]]);
+  var opcoes = {chartArea:{width:'80%',height:'75%'},legend:{position:'bottom'},colors:['#1f6f8b'],legend:{position:'none'},hAxis:{minValue:0}};
+  new google.visualization.BarChart(document.getElementById('grafico')).draw(dados, opcoes);
+}
+</script>
+</body>
+</html>
